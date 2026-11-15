@@ -10,6 +10,7 @@ lip2 = 4.5;
 lip2Up = 6;
 wall = 1.5;
 extraDiameter = 15;
+builtInSupports = 1; //[0:No,1:Yes]
 //</params>
 
 module dummy() {}
@@ -28,6 +29,8 @@ module profile() {
     [ [wall/2,innerHeight+wall/2],
     [r1,innerHeight+wall/2], [r2-lip1/2,innerSlope*lip1/2],[r3-lip1/2,0], [r3,0],
       [r4,lip2Up],[r5,innerHeight+extraHeight]]) square(wall,center=true);
+
+  if(builtInSupports)
   ribbon([[r1,innerHeight+extraHeight+wall/2-.5],[r1,innerHeight+wall/2]],thickness=1) square(1,center=true);
     
     intersection() {
@@ -42,6 +45,7 @@ module profile() {
 rotate([180,0,0]) {
 rotate_extrude($fn=128) 
 profile();
+    if(builtInSupports)
 translate([-r1,-0.5,innerHeight])
 cube([2*r1,1,extraHeight+wall/2]);
 }
