@@ -1,10 +1,10 @@
 needsSupport = 1; // [0:No, 1:Yes]
-seatBungeeClip = 0; // [0:No, 1:Left, 2:Right]
+seatBungeeClip = 2; // [0:No, 1:Left, 2:Right]
 sideReinforce = 3;
 
 strapBarLength = 26.3;
 strapSlitThickness = 3.45; // orig: 3.77
-strapBarTopWidth = 4.06;
+strapBarTopWidth = 7; //6
 strapBarHeight = 9; 
 sideMin=5;
 sideMax=7.5;
@@ -13,8 +13,8 @@ toothDepth = 0.6;
 rearBarHeight = 6;
 rearBarWidth = 9;
 outerMinorDiameter = 36.3;
-
-attachmentOffset = 3;
+attachmentOffset = 2.6;
+strapBarSquareOff = 3;
 
 bigHole = 21.5;
 smallHole = 11.5;
@@ -44,8 +44,10 @@ nudge = .01;
 
 module strapHolderBasic() {
     
-    strapBarProfile = [[0,0],[strapBarTopWidth,0],
+    
+    strapBarProfile = [[strapBarSquareOff,strapBarSquareOff],[strapBarSquareOff,0],[strapBarTopWidth,0],
         [strapBarTopWidth+strapBarHeight,strapBarHeight],[strapBarHeight,strapBarHeight]];
+
     toothCount0 = floor(strapBarLength / (2*toothWidth));
     toothCount = floor(toothCount0 / 2)*2;
     difference() {
@@ -71,25 +73,24 @@ module strapHolderBasic() {
         translate([0,0]) polygon(supportProfile(bottomSmallIncut));
         translate([0,0]) polygon(strapBarProfile);
         translate([0,rearThickness-strapBarHeight]) polygon(strapBarProfile);
-        translate([-attachmentOffset,0]) polygon([[0,0],[0,bigThickness],[1,bigThickness],[1,0]]);
+        translate([-attachmentOffset+strapBarSquareOff,0]) polygon([[0,0],[0,bigThickness],[1,bigThickness],[1,0]]);
     }
-    
 }
 
 module strapHolder() {
     intersection() {
-        translate([-attachmentOffset+nudge, strapBarLength/2,0]) 
+        translate([-attachmentOffset+strapBarSquareOff+nudge, strapBarLength/2,0]) 
         mirror([1,0,0]) 
         rotate([90,0,0]) strapHolderBasic();
         
         linear_extrude(height=strapBarHeight+bigThickness) hull() {
             square([1,outerDiameter],center=true);
             for (s=[-1,1])
-                translate([-attachmentOffset-strapBarHeight-strapBarTopWidth-strapSlitThickness+rounding,s*(strapBarLength/2 + sideMin-rounding)]) circle(r=rounding,$fn=36);
+                translate([-attachmentOffset+strapBarSquareOff-strapBarHeight-strapBarTopWidth-strapSlitThickness+rounding,s*(strapBarLength/2 + sideMin-rounding)]) circle(r=rounding,$fn=36);
         }
     }
     if (seatBungeeClip && rearBungeeKeeperStickout>0)  {
-        translate([-attachmentOffset-strapBarTopWidth-nudge,0,0]) 
+        translate([-attachmentOffset+strapBarSquareOff-strapBarTopWidth-nudge,0,0]) 
         linear_extrude(height=rearBarHeight) for(s=[-1,1]) translate([-10,s*(fingerWidth/2+fingerSpacing/2)]) hull() {
             square([nudge,fingerWidth],center=true);
             translate([-rearBungeeKeeperStickout-3+fingerWidth/2,0,0]) {
