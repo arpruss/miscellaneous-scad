@@ -1,5 +1,5 @@
 needsSupport = 1; // [0:No, 1:Yes]
-seatBungeeClip = 2; // [0:No, 1:Left, 2:Right]
+seatBungeeClip = 0; // [0:No, 1:Left, 2:Right]
 sideReinforce = 3;
 
 strapBarLength = 26.3;
