@@ -1,3 +1,6 @@
+use <roundedSquare.scad>;
+
+//<params>
 inch = 25.4;
 
 screwSpacing = (2+3/8)*inch;
@@ -8,9 +11,13 @@ switchStickout = 13.83;
 screwHead = 7.25;
 beyondScrews = screwHead/2+6;
 screwTolerance = 0.2;
+rounding = 3;
 
-wall = 2;
+wall = 1.5; // 2
 minWall = 1.5;
+//</params>
+
+$fn = 32;
 
 tolerance = 4;
 
@@ -22,7 +29,7 @@ R = sagitta/2+chord*chord/(8*sagitta);
 nudge = 0.01;
 
 module profile(full=false) {
-    $fn = 48;
+    $fn = 128;
     render(convexity=2)
     intersection() {
     difference() {
@@ -37,12 +44,25 @@ module profile(full=false) {
 }
 
 module positive() {
-    linear_extrude(height=wall) profile(full=true);
-    linear_extrude(height=wall+switchWidth+2*tolerance) profile(full=false);
-    translate([0,0,wall+switchWidth+2*tolerance-nudge])
-    linear_extrude(height=wall+nudge) profile(full=true);
     
+    w = 2*wall+switchWidth+2*tolerance;
+    
+    module sharp() {
+        linear_extrude(height=wall) profile(full=true);
+        linear_extrude(height=wall+switchWidth+2*tolerance) profile(full=false);
+        translate([0,0,wall+switchWidth+2*tolerance-nudge])
+        linear_extrude(height=wall+nudge) profile(full=true);
+    }
+
+    rotate([-90,0,0]) 
+    intersection() {
+        rotate([90,0,0]) sharp();
+        translate([0,-w/2,0]) 
+        linear_extrude(height=50) 
+            roundedSquare([beyondScrews*2+screwSpacing,w],center=true,radius=rounding);
+        }
 }
+
 
 module screwHole() {
     $fn=16;
@@ -52,6 +72,7 @@ module screwHole() {
         cylinder(d=screwHead+2*screwTolerance,h=wall);
 }
 
+module main() {
 rotate([90,0,0])
 render(convexity=4)
 difference() {
@@ -61,3 +82,6 @@ difference() {
     translate([screwSpacing/2,0,0]) screwHole();
     translate([-screwSpacing/2,0,0]) screwHole();
 }
+}
+
+main();
